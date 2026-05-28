@@ -72,7 +72,12 @@ func run(p *analysis.Pass) ([]Range, error) {
 						continue
 					}
 					fromPos, toPos := pass.Fset.Position(node.Pos()), pass.Fset.Position(node.End())
-					ranges = append(ranges, Range{Filename: tokenhelper.RelToCwd(fromPos.Filename), From: fromPos.Line, To: toPos.Line})
+					commentLine := pass.Fset.Position(comm.Pos()).Line
+					ranges = append(ranges, Range{
+						Filename: tokenhelper.RelToCwd(fromPos.Filename),
+						From:     min(fromPos.Line, commentLine),
+						To:       max(toPos.Line, commentLine),
+					})
 				}
 			}
 		}
